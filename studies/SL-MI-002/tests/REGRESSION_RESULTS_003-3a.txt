@@ -1,0 +1,56 @@
+# Synthetic + real-vector regression results: edgar_census_v3.py (correction 003.3a)
+# Run: python -B tests/test_edgar_census_v3.py   (no network; mocked SEC responses + 10 real vectors from live run 2026-11-28T04:30Z)
+# Run at 2026-11-28T04:35:23Z, Python 3.13.18
+
+PASS  C3a 2026-03-08 06:59Z -> 01:59 EST
+PASS  C3a 2026-03-08 07:00Z -> 03:00 EDT
+PASS  C3a 2026-11-01 05:59Z -> 01:59 EDT
+PASS  C3a 2026-11-01 06:00Z -> 01:00 EST
+PASS  C3a E02 NVDA 13:52:41Z -> 08:52:41 ET
+PASS  C3a evening UTC rolls ET date back
+PASS  C3a real vector 0001403161-26-000121
+PASS  C3a real vector 0001652044-26-000066
+PASS  C3a real vector 0000723125-25-000044
+PASS  C3a real vector 0001730168-26-000039
+PASS  C3a real vector 0000104169-26-000095
+PASS  C3a real vector 0001104659-26-067509
+PASS  C3a real vector 0001104659-26-098904
+PASS  C3a real vector 0000064803-26-000097
+PASS  C3a real vector 0001104659-26-127163
+PASS  C3a real vector 0001193125-26-033730
+PASS  G08 Nov27-2026 12:10 -> fill Nov30 09:30
+PASS  G08 Nov27-2026 13:05 -> fill Nov30 09:30
+PASS  G08 early close: acc 11:55 -> last bar 12:55 same day
+PASS  G08 early close: acc 11:55:01 -> next session
+PASS  G08 early close exit = next session (Mon) 16:00
+PASS  G08 normal: acc 14:55 -> bar 15:55 same day
+PASS  G08 normal: acc 14:55:30 -> next session
+PASS  G08 normal: bar rounding 10:02 -> 11:05
+PASS  G08 normal: exact bar 10:00 -> 11:00
+PASS  G08 date outside verified calendar raises
+PASS  G08 pre-market 07:00 -> 09:30 same day
+PASS  G08 E02 08:52:41 -> 09:55
+PASS  G08 post-market 16:20 -> next 09:30
+PASS  G08 timing early-close 13:30 = post_market
+PASS  G08 timing early-close 12:59 = regular
+PASS  G08 timing holiday = non_trading_day
+PASS  G08 Saturday -> Monday 09:30
+PASS  G08 Thanksgiving Nov26-2026 -> Nov27 09:30
+PASS  G08 fill Nov25 -> exit Nov27 13:00 (early close)
+PASS  G08 Dec24-2025 12:00 -> Dec26 09:30
+PASS  G08 Juneteenth 2026 Jun19 -> Jun22
+PASS  G10 duplicate retrieval row removed
+PASS  G10 distinct 8-K filings (shared counted once)
+PASS  G10 company 8-K events (shared counted per CIK)
+PASS  G10 shared filing across 2 CIKs
+PASS  G10 8-K/A excluded as amendment
+PASS  G10 8-K/A with qualifying item counted
+PASS  G10 inclusion by acceptance date: late-filed included
+PASS  G10 filingDate in but acceptance out -> excluded
+PASS  G10 repeat-underlying-event candidate flagged
+PASS  G10 qualifying events
+PASS  G10 timestamp check verdict
+PASS  G10 timestamp check count
+PASS  G10 mismatch -> INCONSISTENT
+PASS  G10 mismatch listed
+51/51 checks passed across 12 tests
