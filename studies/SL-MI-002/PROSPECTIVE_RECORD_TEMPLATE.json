@@ -1,0 +1,54 @@
+{
+  "schema": "SITF-PIR-1",
+  "activation": "NONE",
+  "event_id": "SLMI002-<YYYYMMDD>-<TICKER>-<ACCESSION>",
+  "supersedes": null,
+  "instrument": {"ticker": "", "cik": "", "venue": "US consolidated"},
+  "event": {
+    "form": "8-K",
+    "items": ["2.02"],
+    "accession": "",
+    "summary_from_source_only": "",
+    "t_event": {"value": "", "precision": "date|minute|second", "source": ""}
+  },
+  "timestamps_utc": {
+    "t_disc": {"value": "", "source": "EDGAR acceptance|wire|GDELT", "uncertainty_s": 0},
+    "t_pub": {"value": "", "source_url": "", "timezone_shown": true},
+    "t_receipt": {"value": "", "clock": "NTP-synced local"},
+    "t_interp_done": {"value": ""},
+    "t_commit_intended_before": "",
+    "t_e": {"value": "", "rule": "ceil_to_5m_bar(max(t_disc,t_receipt,t_interp_done,t_commit)) ; fill next bar open"}
+  },
+  "source_evidence": [
+    {"url": "", "retrieved_utc": "", "sha256_of_fetched_text": ""}
+  ],
+  "market_state_at_receipt": {
+    "last_completed_bar_end_utc": "",
+    "A_sma20_gt_sma50": null,
+    "A_prime_direction_since_t0": null,
+    "data_provider": ""
+  },
+  "interpretations": [
+    {"id": "I1", "statement": "", "lean": 1},
+    {"id": "I2", "statement": "", "lean": -1}
+  ],
+  "forecast": {
+    "target": "sign of AR(t_e, close of first full regular session after t_e), AR = r - beta*r_SPY",
+    "horizon": "H1SESSION",
+    "forced_lean": 1,
+    "probability_toward_lean": 0.5,
+    "abstain": false,
+    "theta_activation": 0.60
+  },
+  "invalidation_conditions": [""],
+  "baseline_prediction": {"A": null, "A_prime": null},
+  "interpreter": {
+    "kind": "model|human|both",
+    "model_provider": "",
+    "model_id": "",
+    "temperature": 0,
+    "prompt_template_sha256": "",
+    "raw_output_sha256": ""
+  },
+  "notes": "No execution authority. Outcomes are appended in outcomes/<event_id>.json referencing this file's SHA-256; this file is never edited."
+}
