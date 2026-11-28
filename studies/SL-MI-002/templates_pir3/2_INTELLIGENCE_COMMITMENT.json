@@ -1,0 +1,46 @@
+{
+  "schema": "SITF-PIR-3/intelligence",
+  "activation": "NONE",
+  "created_when": "before deadline; contains ONLY what exists at commitment; no push evidence, no market observations",
+  "event_id": "",
+  "event_clock_sha256": "",
+  "content": {
+    "source_evidence": [
+      {
+        "url": "",
+        "retrieved_utc": "",
+        "sha256_of_fetched_text": ""
+      }
+    ],
+    "t_receipt_utc": "",
+    "t_interp_done_utc": "",
+    "interpretations": [
+      {
+        "id": "I1",
+        "statement": "",
+        "lean": 1
+      },
+      {
+        "id": "I2",
+        "statement": "",
+        "lean": -1
+      }
+    ],
+    "forced_lean": 1,
+    "confidence_toward_lean": 0.5,
+    "probability_up": 0.5,
+    "abstain": false,
+    "theta_activation": 0.6,
+    "invalidation_conditions": [
+      ""
+    ]
+  },
+  "interpreter": {
+    "kind": "model | human | both",
+    "model_provider": "",
+    "model_id": "",
+    "temperature": 0,
+    "prompt_template_sha256": "",
+    "raw_output_sha256": ""
+  }
+}

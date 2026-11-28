@@ -1,0 +1,20 @@
+{
+  "schema": "SITF-PIR-3/commitment-evidence",
+  "activation": "NONE",
+  "created_when": "after the intelligence commitment is pushed; records evidence ABOUT it, never edits it",
+  "event_id": "",
+  "event_clock_sha256": "",
+  "intelligence_sha256": "",
+  "git": {
+    "commit": "",
+    "github_push_utc": "",
+    "push_evidence_source": "GitHub API events / PR timeline (server-side)",
+    "author_date_utc": "(self-asserted; not evidence)"
+  },
+  "opentimestamps": {
+    "proof_file": "",
+    "status": "pending | upgraded",
+    "bitcoin_block": null
+  },
+  "deadline_met": "true iff github_push_utc < F (event clock); null if push evidence unavailable"
+}

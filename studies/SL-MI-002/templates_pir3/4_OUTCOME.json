@@ -1,0 +1,51 @@
+{
+  "schema": "SITF-PIR-3/outcome",
+  "activation": "NONE",
+  "created_when": "after X, from acquired market data; references artifacts 1-3 by hash",
+  "event_id": "",
+  "event_clock_sha256": "",
+  "intelligence_sha256": null,
+  "commitment_evidence_sha256": null,
+  "data": {
+    "provider": "",
+    "manifest_sha256": "",
+    "bars_used_for_M_end_before_F": true,
+    "missing_bars": []
+  },
+  "market_only": {
+    "sma20_gt_sma50": null,
+    "initial_reaction_sign": null,
+    "p_M": 0.5,
+    "p_M_calibration": "UNCALIBRATED (MI-M0 only)",
+    "decision_M": "long | flat"
+  },
+  "outcome": {
+    "beta": null,
+    "beta_window": "60 prior daily sessions",
+    "AR_F_to_X": null,
+    "y": null
+  },
+  "scores": {
+    "brier_M": null,
+    "brier_M_plus_I": null,
+    "brier_I_descriptive": null,
+    "positions": {
+      "M": "",
+      "I": "",
+      "M+I": "",
+      "D": "long",
+      "E": "flat"
+    },
+    "hypothetical_net_returns_after_costs": {
+      "M": null,
+      "M+I": null,
+      "D": null,
+      "E": 0.0
+    }
+  },
+  "placebo_M_plus_P": "NOT COMPUTED for MI-M0 (one event has no inferential value); code path smoke-tested on synthetic data only",
+  "disposition": "see AMENDMENT_003-3.md §4",
+  "lifecycle_complete": null,
+  "timely_prospective_forecast": null,
+  "failures_and_unavailable": []
+}

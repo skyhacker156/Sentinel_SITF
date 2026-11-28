@@ -1,0 +1,30 @@
+{
+  "schema": "SITF-PIR-3/event-clock",
+  "activation": "NONE",
+  "created_when": "at mechanical detection, from EDGAR metadata only; may be pushed immediately",
+  "event_id": "SLMI002-<YYYYMMDD>-<TICKER>-<ACCESSION>",
+  "pilot_flag": "MI-M0 - EXCLUDED FROM CONFIRMATORY INFERENCE",
+  "eligibility": {
+    "rule": "8-K items 2.02 or 5.02; first accepted after authorization",
+    "universe_file_sha256": "",
+    "authorization_utc": "",
+    "census_script_sha256": ""
+  },
+  "awareness": {
+    "ticker": "",
+    "cik": "",
+    "accession": "",
+    "items": [],
+    "category": "earnings | 5.02",
+    "acceptance_et": "",
+    "acceptance_utc": "",
+    "index_headers_url": "",
+    "index_headers_acceptance": ""
+  },
+  "clock": {
+    "rule": "F = first regular 5-min bar start >= acceptance+60min and <= close-5min, else next open; X = close of next session after F's session",
+    "F_et": "",
+    "X_et": "",
+    "deadline_et": "= F_et (predetermined from acceptance alone; independent of commitment)"
+  }
+}

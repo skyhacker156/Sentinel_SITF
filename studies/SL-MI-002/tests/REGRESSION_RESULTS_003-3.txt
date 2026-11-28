@@ -1,0 +1,48 @@
+# Synthetic regression results: edgar_census_v2.py (Strike 003.3, MI-G08 / MI-G10)
+# Run: python -B tests/test_edgar_census_v2.py   (no network; mocked SEC responses)
+# Run at 2026-11-28T02:16:41Z, Python 3.13.18
+
+## v1 defect reproduction (edgar_census.py, unedited)
+v1 acceptance 2026-11-27 12:10:00 -> fill session 2026-11-27
+v1 acceptance 2026-11-27 13:05:00 -> fill session 2026-11-27
+v1 acceptance 2026-11-24 14:55:00 -> fill session 2026-11-25
+# written rule gives: Nov 30, Nov 30 (early close 13:00, last bar 12:55) and Nov 24 (15:55 bar is the last eligible bar).
+# v1 gives Nov 27, Nov 27 (early close ignored) and Nov 25 (15:55 bar wrongly excluded). MI-G08 CONFIRMED in v1.
+
+## v2 results
+PASS  G08 Nov27-2026 12:10 -> fill Nov30 09:30
+PASS  G08 Nov27-2026 13:05 -> fill Nov30 09:30
+PASS  G08 early close: acc 11:55 -> last bar 12:55 same day
+PASS  G08 early close: acc 11:55:01 -> next session
+PASS  G08 early close exit = next session (Mon) 16:00
+PASS  G08 normal: acc 14:55 -> bar 15:55 same day
+PASS  G08 normal: acc 14:55:30 -> next session
+PASS  G08 normal: bar rounding 10:02 -> 11:05
+PASS  G08 normal: exact bar 10:00 -> 11:00
+PASS  G08 date outside verified calendar raises
+PASS  G08 pre-market 07:00 -> 09:30 same day
+PASS  G08 E02 08:52:41 -> 09:55
+PASS  G08 post-market 16:20 -> next 09:30
+PASS  G08 timing early-close 13:30 = post_market
+PASS  G08 timing early-close 12:59 = regular
+PASS  G08 timing holiday = non_trading_day
+PASS  G08 Saturday -> Monday 09:30
+PASS  G08 Thanksgiving Nov26-2026 -> Nov27 09:30
+PASS  G08 fill Nov25 -> exit Nov27 13:00 (early close)
+PASS  G08 Dec24-2025 12:00 -> Dec26 09:30
+PASS  G08 Juneteenth 2026 Jun19 -> Jun22
+PASS  G10 duplicate retrieval row removed
+PASS  G10 distinct 8-K filings (shared counted once)
+PASS  G10 company 8-K events (shared counted per CIK)
+PASS  G10 shared filing across 2 CIKs
+PASS  G10 8-K/A excluded as amendment
+PASS  G10 8-K/A with qualifying item counted
+PASS  G10 inclusion by acceptance date: late-filed included
+PASS  G10 filingDate in but acceptance out -> excluded
+PASS  G10 repeat-underlying-event candidate flagged
+PASS  G10 qualifying events
+PASS  G10 timestamp check verdict
+PASS  G10 timestamp check count
+PASS  G10 mismatch -> INCONSISTENT
+PASS  G10 mismatch listed
+35/35 checks passed across 10 tests
