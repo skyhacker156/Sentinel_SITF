@@ -1,0 +1,74 @@
+{
+  "schema": "SITF-PIR-2",
+  "supersedes_schema": "SITF-PIR-1",
+  "activation": "NONE",
+  "pilot_flag": "MI-M0 - EXCLUDED FROM CONFIRMATORY INFERENCE",
+  "event_id": "SLMI002-<YYYYMMDD>-<TICKER>-<ACCESSION>",
+  "supersedes_record": null,
+  "status": "ASSESSED | MISSED_DEADLINE | DATA_UNAVAILABLE | NOT_ASSESSED",
+  "status_reason": "",
+  "eligibility": {
+    "rule": "8-K with item 2.02 or 5.02; universe file sha256 below; first filing accepted after authorization",
+    "universe_file_sha256": "",
+    "authorization_utc": "",
+    "selected_mechanically": true
+  },
+  "awareness": {
+    "ticker": "",
+    "cik": "",
+    "accession": "",
+    "form": "8-K",
+    "items": [],
+    "category": "earnings | 5.02",
+    "t_disc_edgar_acceptance_et": "",
+    "t_disc_utc": "",
+    "edgar_index_url": ""
+  },
+  "deadline": {
+    "rule": "F = open of first regular-session 5-min bar at or after t_disc + 60 min; else next session open",
+    "F_utc": "",
+    "X_rule": "regular-session close of the next trading session after F's session",
+    "X_utc": "",
+    "commit_push_utc_github": "",
+    "met": null
+  },
+  "content": {
+    "source_evidence": [
+      {"url": "", "retrieved_utc": "", "sha256_of_fetched_text": ""}
+    ],
+    "t_receipt_utc": "",
+    "t_interp_done_utc": "",
+    "interpretations": [
+      {"id": "I1", "statement": "", "lean": 1},
+      {"id": "I2", "statement": "", "lean": -1}
+    ],
+    "forced_lean": 1,
+    "confidence_toward_lean": 0.5,
+    "probability_up": 0.5,
+    "abstain": false,
+    "active": false,
+    "theta_activation": 0.60,
+    "invalidation_conditions": [""],
+    "interpreter": {
+      "kind": "model | human | both",
+      "model_provider": "",
+      "model_id": "",
+      "temperature": 0,
+      "prompt_template_sha256": "",
+      "raw_output_sha256": ""
+    }
+  },
+  "market_only_at_same_clock": {
+    "inputs_bars_completed_before_F": true,
+    "data_provider": "",
+    "data_manifest_sha256": "",
+    "sma20_gt_sma50": null,
+    "initial_reaction_sign": null,
+    "p_M": 0.5,
+    "p_M_table_sha256": "",
+    "p_M_calibration": "CALIBRATED | UNCALIBRATED",
+    "decision_M": "long | flat"
+  },
+  "target": "y = 1[AR(F->X) > 0], AR = r - beta*r_SPY, beta from 60 prior daily sessions",
+  "notes": "No execution authority. Outcomes and M+P placebo results are appended in outcomes/<event_id>.json referencing this file's SHA-256. This file is never edited after push."
+}

@@ -1,0 +1,23 @@
+# DRAFT - NOT FROZEN. ~20 largest US-listed companies by market cap, transcribed from
+# companiesmarketcap.com/usa (fetched 2026-11-28 UTC, page shows no as-of date). Founder to verify and freeze.
+# SPCX and ANT are recent listings; their 8-K history will be short and their SEC ticker mapping is unverified.
+AAPL
+MSFT
+NVDA
+GOOG
+AMZN
+SPCX
+META
+TSLA
+AVGO
+LLY
+BRK-B
+ANT
+WMT
+JPM
+V
+MU
+AMD
+JNJ
+XOM
+MA
