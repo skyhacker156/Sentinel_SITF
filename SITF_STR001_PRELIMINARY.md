@@ -81,7 +81,7 @@ Twelve studies. Returns are long-short and **before trading costs** unless state
 | Outcome | Market-adjusted return from the next open, over five sessions; opened only after all rankings are sealed |
 | Score | AI's rank correlation with outcomes minus the simple rule's, averaged over events |
 
-| Result (95% interval, resampled by week) | Action |
+| Result (90% interval, resampled by week) | Action |
 |---|---|
 | **AI ADDS**: whole interval above zero | Repeat once on a new quarter before any claim |
 | **NO MATERIAL GAIN**: upper end below 0.05, and not AI ADDS | Close AI spillover for this scope |
