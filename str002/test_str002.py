@@ -5,12 +5,14 @@ import json
 import math
 import sys
 import tempfile
-import types
 import unittest
 import zipfile
 from hashlib import sha256
 from pathlib import Path
 from unittest import mock
+
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import str002 as s
@@ -84,6 +86,11 @@ class Verdicts(unittest.TestCase):
             self.assertEqual(self.verdict(1 / 4, 1 / 6)["interval_90"], [1.0, 5.0])
             self.assertEqual(self.verdict(-1 / 12, 1 / 6)["verdict"], "UNRESOLVED")     # upper bound exactly 1
 
+    def test_bounds_are_reported_unrounded(self):
+        r = self.verdict(s.MECHANISMS["momentum"][2] + (1 - 1e-5) / 12, 0)
+        self.assertEqual(r["verdict"], "FAILS")
+        self.assertLess(r["interval_90"][1], 1)
+
     def test_positive_but_small_is_fails_and_is_flagged(self):
         r = self.verdict(s.MECHANISMS["momentum"][2] + 0.5 / 12, 0.001)
         self.assertEqual((r["verdict"], r["interval_above_zero"]), ("FAILS", True))
@@ -112,42 +119,40 @@ class Run(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name)
         self.rows = rows_for(portfolio(20))
-        self.seen = {}
         protocol = self.dir / "p.md"
         protocol.write_text("synthetic")
-        pq = types.ModuleType("pyarrow.parquet")
-
-        def read_table(path, columns, filters):
-            self.seen.update(columns=columns, filters=filters)
-            return mock.Mock(to_pylist=lambda: self.rows)
-        pq.read_table = read_table
-        pa = types.ModuleType("pyarrow")
-        pa.parquet = pq
-        for p in (mock.patch.object(s, "PROTOCOL", protocol), mock.patch.dict(sys.modules, {"pyarrow": pa, "pyarrow.parquet": pq})):
+        self.out = self.dir / "out.json"
+        for p in (mock.patch.object(s, "PROTOCOL", protocol), mock.patch.object(s, "OUTPUT", self.out)):
             p.start()
             self.addCleanup(p.stop)
         names = ["SMALL LoPRIOR", "ME1 PRIOR2", "SMALL HiPRIOR", "BIG LoPRIOR", "ME2 PRIOR2", "BIG HiPRIOR"]
         self.names, self.title = names, "Average Value Weighted Returns -- Monthly"
         csv_zip(self.dir / s.FILES["factors"], ["Mkt-RF", "SMB", "HML", "RF"], {m: [f[0], 9, 9, f[1]] for m, f in FACTORS.items()})
         self.momentum()
-        (self.dir / s.FILES["spillover"]).write_bytes(b"synthetic")
+
+    def parquet(self):
+        """A real Parquet file in which other signals must be ignored."""
+        rows = self.rows + [dict(x, signalname="Mom12m", ret=500.0) for x in rows_for(portfolio(1))]
+        pq.write_table(pa.Table.from_pylist(rows), self.dir / s.FILES["spillover"])
 
     def momentum(self, rows=None, **kw):
         rows = rows or {m: [9, 9, 9, 9, 9, v[0]] for m, v in portfolio(-9).items()}
         csv_zip(self.dir / s.FILES["momentum"], kw.pop("names", self.names), rows, kw.pop("title", self.title), **kw)
 
     def go(self, sha=None, **change):
-        rel = {"protocol": s.digest(s.PROTOCOL, True), "script": s.digest(Path(s.__file__), True),
-               "files": {k: s.digest(self.dir / f) for k, f in s.FILES.items()}}
+        if not change.pop("keep", False):
+            self.parquet()
+        rel = {"protocol": s.digest(s.PROTOCOL), "script": s.digest(Path(s.__file__)),
+               "files": {k: sha256((self.dir / f).read_bytes()).hexdigest() for k, f in s.FILES.items()}}
         files = change.pop("files", {})
         rel.update(change)
         rel["files"].update(files)
-        path, self.out = self.dir / "release.json", self.dir / "out.json"
+        path = self.dir / "release.json"
         path.write_text(json.dumps(rel))
         said = io.StringIO()
         with contextlib.redirect_stdout(said):
             code = s.main(["--data", str(self.dir), "--release", str(path), "--release-sha256",
-                           sha or sha256(path.read_bytes()).hexdigest(), "--output", str(self.out)])
+                           sha or s.digest(path)])
         return code, said.getvalue()
 
     def verdicts(self, **kw):
@@ -157,7 +162,6 @@ class Run(unittest.TestCase):
 
     def test_end_to_end_and_one_use(self):
         self.assertEqual(self.verdicts(), {"momentum": ("FAILS", None), "spillover": ("SURVIVES", None)})
-        self.assertEqual(self.seen["filters"], [("signalname", "=", "CustomerMomentum")])
         before = self.out.read_bytes()
         code, said = self.go()
         self.assertEqual((code, self.out.read_bytes()), (2, before))
@@ -177,17 +181,54 @@ class Run(unittest.TestCase):
             self.assertEqual((code, self.out.exists()), (2, False))
             self.assertIn(why, said)
 
+    def test_output_is_fixed_and_cannot_be_redirected(self):
+        self.assertEqual(Path(s.OUTPUT).name, "out.json")           # patched here
+        source = Path(s.__file__).read_text()
+        self.assertIn('Path.home() / "STR002_RESULT.json"', source)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            s.main(["--data", "x", "--release", "x", "--release-sha256", "x", "--output", "elsewhere"])
+
+    def test_inputs_are_parsed_from_the_hashed_bytes(self):
+        real = s.french
+
+        def swap(body, *a):                                         # replace every file once hashing is done
+            for f in s.FILES.values():
+                (self.dir / f).write_bytes(b"swapped")
+            return real(body, *a)
+        with mock.patch.object(s, "french", swap):
+            self.assertEqual(self.verdicts(), {"momentum": ("FAILS", None), "spillover": ("SURVIVES", None)})
+
+    def test_wrong_pyarrow_refuses_before_the_run(self):
+        with mock.patch.object(pa, "__version__", "0"):
+            code, said = self.go()
+        self.assertEqual((code, self.out.exists()), (2, False))
+        self.assertIn("wrong pyarrow version", said)
+
+    def test_errors_are_not_verdicts(self):
+        (self.dir / s.FILES["spillover"]).write_bytes(b"not parquet")
+        code, _ = self.go(keep=True)
+        m = json.loads(self.out.read_text())["mechanisms"]
+        self.assertEqual((code, m["momentum"]["verdict"], m["spillover"]["verdict"]), (3, "FAILS", None))
+        self.assertIn("error", m["spillover"])
+
+    def test_internal_defect_is_not_a_verdict(self):
+        with mock.patch.object(s, "alpha", side_effect=ZeroDivisionError):
+            code, _ = self.go()
+        m = json.loads(self.out.read_text())["mechanisms"]
+        self.assertEqual((code, {v["verdict"] for v in m.values()}, m["momentum"]["error"]), (3, {None}, "ZeroDivisionError"))
+
     def spill(self, why):
         self.assertEqual(self.verdicts()["spillover"], ("NOT TESTABLE", why))
 
-    def test_buy_side_must_be_proved(self):
+    def test_orientation_check(self):
         for r in self.rows:
             if r["port"] == "LS":
                 r["ret"] = -r["ret"]
-        self.spill("buy side not established")
+        self.spill("portfolio orientation check failed")
 
     def test_the_buy_side_is_the_top_quintile(self):
-        self.assertEqual(s.links("x")[200809], portfolio(20)[200809])
+        self.parquet()
+        self.assertEqual(s.links((self.dir / s.FILES["spillover"]).read_bytes())[200809], portfolio(20)[200809])
 
     def test_missing_portfolio(self):
         self.rows = [r for r in self.rows if r["port"] != "03"]
